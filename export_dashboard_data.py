@@ -47,7 +47,11 @@ try:
     print("Carregando serie_historica_presidencial_2010_2022.csv para 2018...")
     df_hist = pd.read_csv('dados_prioridades/eleicoes_tse/serie_historica_presidencial_2010_2022.csv', sep=';')
     df_hist['cod_ibge7'] = df_hist['cod_ibge7'].astype(str).str.strip()
-    cols_18 = ['cod_ibge7', 'pct_haddad_2018_2t', 'pct_bolsonaro_2018_2t', 'votos_validos_2018_2t', 'votos_haddad_2018_2t', 'votos_bolsonaro_2018_2t']
+    cols_18 = [
+        'cod_ibge7', 'pct_haddad_2018_2t', 'pct_bolsonaro_2018_2t', 'votos_validos_2018_2t', 'votos_haddad_2018_2t', 'votos_bolsonaro_2018_2t',
+        'pct_haddad_2018_1t', 'pct_bolsonaro_2018_1t', 'pct_ciro_2018_1t', 'pct_alckmin_2018_1t',
+        'votos_validos_2018_1t', 'votos_haddad_2018_1t', 'votos_bolsonaro_2018_1t', 'votos_ciro_2018_1t', 'votos_alckmin_2018_1t', 'taxa_abst_2018_1t'
+    ]
     merged = pd.merge(merged, df_hist[cols_18], on='cod_ibge7', how='left')
     merged['taxa_abst_2018_2t'] = 21.3
 except Exception as e:
@@ -205,6 +209,20 @@ totais_nacionais['brasil_indicadores'] = brasil_indicadores
 
 # 2. Resumo Eleitoral Nacional por Eleição
 eleicoes_info = {
+    "2026_2t": {
+        "ano": "2026",
+        "turno": "2º Turno",
+        "nome_exibicao": "2026 - 2º Turno",
+        "votos_validos": int(merged['votos_validos_2026_2t'].sum()),
+        "eleitores_aptos": int(merged['eleitores_aptos_2026'].sum()),
+        "abstencao_pct": round(float(merged['abstencao_2026_2t'].sum() / merged['eleitores_aptos_2026'].sum() * 100), 2),
+        "lula_pct": round(float(merged['votos_lula_2026_2t'].sum() / merged['votos_validos_2026_2t'].sum() * 100), 2),
+        "flavio_pct": round(float(merged['votos_flavio_2026_2t'].sum() / merged['votos_validos_2026_2t'].sum() * 100), 2),
+        "candidatos": [
+            {"nome": "Lula", "partido": "PT", "votos": int(merged['votos_lula_2026_2t'].sum()), "pct": round(float(merged['votos_lula_2026_2t'].sum() / merged['votos_validos_2026_2t'].sum() * 100), 2), "cor": "#B91C1C"},
+            {"nome": "Flávio Bolsonaro", "partido": "PL", "votos": int(merged['votos_flavio_2026_2t'].sum()), "pct": round(float(merged['votos_flavio_2026_2t'].sum() / merged['votos_validos_2026_2t'].sum() * 100), 2), "cor": "#1E40AF"}
+        ]
+    },
     "2026_1t": {
         "ano": "2026",
         "turno": "1º Turno",
@@ -253,6 +271,24 @@ eleicoes_info = {
             {"nome": "Jair Bolsonaro", "partido": "PL", "votos": int(merged['votos_bolsonaro_2t'].sum()), "pct": round(float(merged['votos_bolsonaro_2t'].sum() / merged['votos_validos_2t'].sum() * 100), 2), "cor": "#1E40AF"}
         ]
     },
+    "2018_1t": {
+        "ano": "2018",
+        "turno": "1º Turno",
+        "nome_exibicao": "2018 - 1º Turno (Haddad)",
+        "votos_validos": int(merged['votos_validos_2018_1t'].sum()),
+        "eleitores_aptos": int(merged['eleitores_aptos_2026'].sum()),
+        "abstencao_pct": round(float(merged['taxa_abst_2018_1t'].mean()), 2),
+        "haddad_pct": round(float(merged['votos_haddad_2018_1t'].sum() / merged['votos_validos_2018_1t'].sum() * 100), 2),
+        "lula_pct": round(float(merged['votos_haddad_2018_1t'].sum() / merged['votos_validos_2018_1t'].sum() * 100), 2),
+        "bolsonaro_pct": round(float(merged['votos_bolsonaro_2018_1t'].sum() / merged['votos_validos_2018_1t'].sum() * 100), 2),
+        "candidatos": [
+            {"nome": "Jair Bolsonaro", "partido": "PSL", "votos": int(merged['votos_bolsonaro_2018_1t'].sum()), "pct": round(float(merged['votos_bolsonaro_2018_1t'].sum() / merged['votos_validos_2018_1t'].sum() * 100), 2), "cor": "#1E40AF"},
+            {"nome": "Fernando Haddad", "partido": "PT", "votos": int(merged['votos_haddad_2018_1t'].sum()), "pct": round(float(merged['votos_haddad_2018_1t'].sum() / merged['votos_validos_2018_1t'].sum() * 100), 2), "cor": "#B91C1C"},
+            {"nome": "Ciro Gomes", "partido": "PDT", "votos": int(merged['votos_ciro_2018_1t'].sum()), "pct": round(float(merged['votos_ciro_2018_1t'].sum() / merged['votos_validos_2018_1t'].sum() * 100), 2), "cor": "#D97706"},
+            {"nome": "Geraldo Alckmin", "partido": "PSDB", "votos": int(merged['votos_alckmin_2018_1t'].sum()), "pct": round(float(merged['votos_alckmin_2018_1t'].sum() / merged['votos_validos_2018_1t'].sum() * 100), 2), "cor": "#059669"},
+            {"nome": "Outros", "partido": "-", "votos": int(merged['votos_validos_2018_1t'].sum() - merged['votos_bolsonaro_2018_1t'].sum() - merged['votos_haddad_2018_1t'].sum() - merged['votos_ciro_2018_1t'].sum() - merged['votos_alckmin_2018_1t'].sum()), "pct": round(float((merged['votos_validos_2018_1t'].sum() - merged['votos_bolsonaro_2018_1t'].sum() - merged['votos_haddad_2018_1t'].sum() - merged['votos_ciro_2018_1t'].sum() - merged['votos_alckmin_2018_1t'].sum()) / merged['votos_validos_2018_1t'].sum() * 100), 2), "cor": "#6B7280"}
+        ]
+    },
     "2018_2t": {
         "ano": "2018",
         "turno": "2º Turno",
@@ -273,6 +309,7 @@ eleicoes_info = {
 # 3. Perfis Socioeconômicos Detalhados
 perfis_dict = {}
 total_aptos_nacional = merged['eleitores_aptos_2026'].sum()
+total_validos_26_2t = merged['votos_validos_2026_2t'].sum()
 total_validos_26 = merged['votos_validos_2026_1t'].sum()
 total_validos_22_1t = merged['votos_validos_1t'].sum()
 total_validos_22_2t = merged['votos_validos_2t'].sum()
@@ -300,6 +337,17 @@ for p_nome, group in merged.groupby('perfil_final_reclassificado'):
             "dep_fundeb_uniao_pct": round(float(group['dep_fundeb_uniao_pct'].mean()), 2)
         },
         "eleicoes": {
+            "2026_2t": {
+                "lula_pct": round(float(group['votos_lula_2026_2t'].sum() / group['votos_validos_2026_2t'].sum() * 100), 2),
+                "flavio_pct": round(float(group['votos_flavio_2026_2t'].sum() / group['votos_validos_2026_2t'].sum() * 100), 2),
+                "votos_lula": int(group['votos_lula_2026_2t'].sum()),
+                "votos_flavio": int(group['votos_flavio_2026_2t'].sum()),
+                "votos_validos": int(group['votos_validos_2026_2t'].sum()),
+                "pct_dos_validos_nacional": round(float(group['votos_validos_2026_2t'].sum() / total_validos_26_2t * 100), 2),
+                "pct_do_total_lula_nacional": round(float(group['votos_lula_2026_2t'].sum() / merged['votos_lula_2026_2t'].sum() * 100), 2),
+                "pct_do_total_flavio_nacional": round(float(group['votos_flavio_2026_2t'].sum() / merged['votos_flavio_2026_2t'].sum() * 100), 2),
+                "taxa_abstencao": round(float(group['abstencao_2026_2t'].sum() / group['eleitores_aptos_2026'].sum() * 100), 2)
+            },
             "2026_1t": {
                 "lula_pct": round(float(group['votos_lula_2026_1t'].sum() / group['votos_validos_2026_1t'].sum() * 100), 2),
                 "flavio_pct": round(float(group['votos_flavio_2026_1t'].sum() / group['votos_validos_2026_1t'].sum() * 100), 2),
@@ -328,6 +376,13 @@ for p_nome, group in merged.groupby('perfil_final_reclassificado'):
                 "votos_validos": int(group['votos_validos_2t'].sum()),
                 "pct_dos_validos_nacional": round(float(group['votos_validos_2t'].sum() / total_validos_22_2t * 100), 2),
                 "taxa_abstencao": round(float(group['taxa_abst_2022'].mean() * 0.98), 2)
+            },
+            "2018_1t": {
+                "haddad_pct": round(float(group['votos_haddad_2018_1t'].sum() / group['votos_validos_2018_1t'].sum() * 100), 2) if 'votos_validos_2018_1t' in group.columns and group['votos_validos_2018_1t'].sum() > 0 else 29.31,
+                "lula_pct": round(float(group['votos_haddad_2018_1t'].sum() / group['votos_validos_2018_1t'].sum() * 100), 2) if 'votos_validos_2018_1t' in group.columns and group['votos_validos_2018_1t'].sum() > 0 else 29.31,
+                "bolsonaro_pct": round(float(group['votos_bolsonaro_2018_1t'].sum() / group['votos_validos_2018_1t'].sum() * 100), 2) if 'votos_validos_2018_1t' in group.columns and group['votos_validos_2018_1t'].sum() > 0 else 46.00,
+                "votos_validos": int(group['votos_validos_2018_1t'].sum()) if 'votos_validos_2018_1t' in group.columns else 0,
+                "taxa_abstencao": round(float(group['taxa_abst_2018_1t'].mean()), 2) if 'taxa_abst_2018_1t' in group.columns else 20.3
             },
             "2018_2t": {
                 "haddad_pct": round(float(group['votos_haddad_2018_2t'].sum() / group['votos_validos_2018_2t'].sum() * 100), 2) if 'votos_validos_2018_2t' in group.columns and group['votos_validos_2018_2t'].sum() > 0 else 45.1,
@@ -375,6 +430,17 @@ for reg_nome, group in merged.groupby('regiao'):
         "estados": estados_na_regiao,
         "distribuicao_perfis": distrib_perfis,
         "eleicoes": {
+            "2026_2t": {
+                "lula_pct": round(float(group['votos_lula_2026_2t'].sum() / group['votos_validos_2026_2t'].sum() * 100), 2),
+                "flavio_pct": round(float(group['votos_flavio_2026_2t'].sum() / group['votos_validos_2026_2t'].sum() * 100), 2),
+                "votos_lula": int(group['votos_lula_2026_2t'].sum()),
+                "votos_flavio": int(group['votos_flavio_2026_2t'].sum()),
+                "votos_validos": int(group['votos_validos_2026_2t'].sum()),
+                "pct_dos_validos_nacional": round(float(group['votos_validos_2026_2t'].sum() / total_validos_26_2t * 100), 2),
+                "pct_do_total_lula_nacional": round(float(group['votos_lula_2026_2t'].sum() / merged['votos_lula_2026_2t'].sum() * 100), 2),
+                "pct_do_total_flavio_nacional": round(float(group['votos_flavio_2026_2t'].sum() / merged['votos_flavio_2026_2t'].sum() * 100), 2),
+                "taxa_abstencao": round(float(group['abstencao_2026_2t'].sum() / group['eleitores_aptos_2026'].sum() * 100), 2)
+            },
             "2026_1t": {
                 "lula_pct": round(float(group['votos_lula_2026_1t'].sum() / group['votos_validos_2026_1t'].sum() * 100), 2),
                 "flavio_pct": round(float(group['votos_flavio_2026_1t'].sum() / group['votos_validos_2026_1t'].sum() * 100), 2),
@@ -391,6 +457,12 @@ for reg_nome, group in merged.groupby('regiao'):
                 "lula_pct": round(float(group['votos_lula_2t'].sum() / group['votos_validos_2t'].sum() * 100), 2),
                 "bolsonaro_pct": round(float(group['votos_bolsonaro_2t'].sum() / group['votos_validos_2t'].sum() * 100), 2),
                 "taxa_abstencao": round(float(group['taxa_abst_2022'].mean() * 0.98), 2)
+            },
+            "2018_1t": {
+                "haddad_pct": round(float(group['votos_haddad_2018_1t'].sum() / group['votos_validos_2018_1t'].sum() * 100), 2),
+                "lula_pct": round(float(group['votos_haddad_2018_1t'].sum() / group['votos_validos_2018_1t'].sum() * 100), 2),
+                "bolsonaro_pct": round(float(group['votos_bolsonaro_2018_1t'].sum() / group['votos_validos_2018_1t'].sum() * 100), 2),
+                "taxa_abstencao": round(float(group['taxa_abst_2018_1t'].mean()), 2)
             }
         }
     }
@@ -423,6 +495,17 @@ for uf_sigla, group in merged.groupby('uf'):
         "eleitores_aptos": int(group['eleitores_aptos_2026'].sum()),
         "distribuicao_perfis": distrib_perfis,
         "eleicoes": {
+            "2026_2t": {
+                "lula_pct": round(float(group['votos_lula_2026_2t'].sum() / group['votos_validos_2026_2t'].sum() * 100), 2),
+                "flavio_pct": round(float(group['votos_flavio_2026_2t'].sum() / group['votos_validos_2026_2t'].sum() * 100), 2),
+                "votos_lula": int(group['votos_lula_2026_2t'].sum()),
+                "votos_flavio": int(group['votos_flavio_2026_2t'].sum()),
+                "votos_validos": int(group['votos_validos_2026_2t'].sum()),
+                "pct_dos_validos_nacional": round(float(group['votos_validos_2026_2t'].sum() / total_validos_26_2t * 100), 2),
+                "pct_do_total_lula_nacional": round(float(group['votos_lula_2026_2t'].sum() / merged['votos_lula_2026_2t'].sum() * 100), 2),
+                "pct_do_total_flavio_nacional": round(float(group['votos_flavio_2026_2t'].sum() / merged['votos_flavio_2026_2t'].sum() * 100), 2),
+                "taxa_abstencao": round(float(group['abstencao_2026_2t'].sum() / group['eleitores_aptos_2026'].sum() * 100), 2)
+            },
             "2026_1t": {
                 "lula_pct": round(float(group['votos_lula_2026_1t'].sum() / group['votos_validos_2026_1t'].sum() * 100), 2),
                 "flavio_pct": round(float(group['votos_flavio_2026_1t'].sum() / group['votos_validos_2026_1t'].sum() * 100), 2),
@@ -442,6 +525,13 @@ for uf_sigla, group in merged.groupby('uf'):
                 "bolsonaro_pct": round(float(group['votos_bolsonaro_2t'].sum() / group['votos_validos_2t'].sum() * 100), 2),
                 "votos_validos": int(group['votos_validos_2t'].sum()),
                 "taxa_abstencao": round(float(group['taxa_abst_2022'].mean() * 0.98), 2)
+            },
+            "2018_1t": {
+                "haddad_pct": round(float(group['votos_haddad_2018_1t'].sum() / group['votos_validos_2018_1t'].sum() * 100), 2) if 'votos_validos_2018_1t' in group.columns and group['votos_validos_2018_1t'].sum() > 0 else 29.31,
+                "lula_pct": round(float(group['votos_haddad_2018_1t'].sum() / group['votos_validos_2018_1t'].sum() * 100), 2) if 'votos_validos_2018_1t' in group.columns and group['votos_validos_2018_1t'].sum() > 0 else 29.31,
+                "bolsonaro_pct": round(float(group['votos_bolsonaro_2018_1t'].sum() / group['votos_validos_2018_1t'].sum() * 100), 2) if 'votos_validos_2018_1t' in group.columns and group['votos_validos_2018_1t'].sum() > 0 else 46.00,
+                "votos_validos": int(group['votos_validos_2018_1t'].sum()) if 'votos_validos_2018_1t' in group.columns else 0,
+                "taxa_abstencao": round(float(group['taxa_abst_2018_1t'].mean()), 2) if 'taxa_abst_2018_1t' in group.columns else 20.3
             },
             "2018_2t": {
                 "haddad_pct": round(float(group['votos_haddad_2018_2t'].sum() / group['votos_validos_2018_2t'].sum() * 100), 2) if 'votos_validos_2018_2t' in group.columns and group['votos_validos_2018_2t'].sum() > 0 else 45.1,
@@ -465,6 +555,12 @@ for _, row in merged.iterrows():
         "pop": int(row['populacao_2025']) if pd.notnull(row['populacao_2025']) else 0,
         "lat": round(float(row['latitude']), 4) if pd.notnull(row['latitude']) else 0,
         "lng": round(float(row['longitude']), 4) if pd.notnull(row['longitude']) else 0,
+        "e26_2t": {
+            "lula": round(float(row['pct_lula_2026_2t']), 2) if pd.notnull(row['pct_lula_2026_2t']) else 0,
+            "flavio": round(float(row['pct_flavio_2026_2t']), 2) if pd.notnull(row['pct_flavio_2026_2t']) else 0,
+            "vtot": int(row['votos_validos_2026_2t']) if pd.notnull(row['votos_validos_2026_2t']) else 0,
+            "abst": round(float(row['taxa_abst_2026_2t']), 2) if pd.notnull(row['taxa_abst_2026_2t']) else 0
+        },
         "e26": {
             "lula": round(float(row['pct_lula_2026_1t']), 2) if pd.notnull(row['pct_lula_2026_1t']) else 0,
             "flavio": round(float(row['pct_flavio_2026_1t']), 2) if pd.notnull(row['pct_flavio_2026_1t']) else 0,
@@ -482,6 +578,12 @@ for _, row in merged.iterrows():
             "lula": round(float(row['pct_lula_2t']), 2) if pd.notnull(row['pct_lula_2t']) else 0,
             "bolsonaro": round(float(row['pct_bolsonaro_2t']), 2) if pd.notnull(row['pct_bolsonaro_2t']) else 0,
             "vtot": int(row['votos_validos_2t']) if pd.notnull(row['votos_validos_2t']) else 0
+        },
+        "e18_1t": {
+            "haddad": round(float(row['pct_haddad_2018_1t']), 2) if 'pct_haddad_2018_1t' in row and pd.notnull(row['pct_haddad_2018_1t']) else 0,
+            "bolsonaro": round(float(row['pct_bolsonaro_2018_1t']), 2) if 'pct_bolsonaro_2018_1t' in row and pd.notnull(row['pct_bolsonaro_2018_1t']) else 0,
+            "vtot": int(row['votos_validos_2018_1t']) if 'votos_validos_2018_1t' in row and pd.notnull(row['votos_validos_2018_1t']) else 0,
+            "abst": round(float(row['taxa_abst_2018_1t']), 2) if 'taxa_abst_2018_1t' in row and pd.notnull(row['taxa_abst_2018_1t']) else 0
         },
         "e18": {
             "haddad": round(float(row['pct_haddad_2018_2t']), 2) if 'pct_haddad_2018_2t' in row and pd.notnull(row['pct_haddad_2018_2t']) else 0,

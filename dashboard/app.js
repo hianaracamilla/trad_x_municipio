@@ -9,7 +9,26 @@ let leafletMap = null;
 let geoJsonLayer = null;
 let markersLayer = null;
 
-let currentElection = '2026_1t'; // '2026_1t', '2022_2t', '2022_1t', '2018_2t' (Dados Oficiais Reais do TSE)
+let currentElection = '2026_2t'; // '2026_2t', '2026_1t', '2022_2t', '2022_1t', '2018_2t', '2018_1t' (Dados Oficiais Reais do TSE)
+
+function getEleicMunicipio(m, election = currentElection) {
+  if (!m) return {};
+  if (election === '2026_2t') return m.e26_2t || m.e26 || {};
+  if (election === '2026_1t') return m.e26 || {};
+  if (election === '2022_1t') return m.e22_1t || {};
+  if (election === '2018_2t') return m.e18 || {};
+  if (election === '2018_1t') return m.e18_1t || {};
+  return m.e22_2t || {};
+}
+
+function getEleicNome(election = currentElection) {
+  if (election === '2026_2t') return '2026 (2ºT)';
+  if (election === '2026_1t') return '2026 (1ºT)';
+  if (election === '2022_1t') return '2022 (1ºT)';
+  if (election === '2018_2t') return '2018 (2ºT Haddad)';
+  if (election === '2018_1t') return '2018 (1ºT Haddad)';
+  return '2022 (2ºT)';
+}
 
 // Estado Central de Filtragem Territorial
 let filtroTerritorial = {
@@ -275,18 +294,20 @@ function configurarEventosGlobais() {
       currentElection = target.getAttribute('data-election');
       
       const titulos = {
+        '2026_2t': '2026 • 2º Turno (Oficial)',
         '2026_1t': '2026 • 1º Turno (Oficial)',
         '2022_2t': '2022 • 2º Turno (Oficial)',
         '2022_1t': '2022 • 1º Turno (Oficial)',
-        '2018_2t': '2018 • 2º Turno (Oficial - Haddad)'
+        '2018_2t': '2018 • 2º Turno (Oficial - Haddad)',
+        '2018_1t': '2018 • 1º Turno (Oficial - Haddad)'
       };
       
       const tagEl = document.getElementById('desempenho-abst-tag');
-      if (tagEl) tagEl.textContent = titulos[currentElection] || titulos['2026_1t'];
+      if (tagEl) tagEl.textContent = titulos[currentElection] || titulos['2026_2t'];
 
       const thLula = document.getElementById('th-lula');
       if (thLula) {
-        thLula.innerHTML = `${currentElection === '2018_2t' ? 'Haddad %' : 'Lula %'} <span class="sort-icon">⇅</span>`;
+        thLula.innerHTML = `${currentElection.startsWith('2018') ? 'Haddad %' : 'Lula %'} <span class="sort-icon">⇅</span>`;
       }
 
       const thOpositor = document.getElementById('th-opositor');
@@ -938,9 +959,9 @@ function atualizarTopCharts(cidadesFiltradas) {
 
   cidades.forEach(m => {
     const pf = m.pf;
-    const eleic = currentElection === '2026_1t' ? m.e26 : (currentElection === '2022_1t' ? m.e22_1t : (currentElection === '2018_2t' ? m.e18 : m.e22_2t));
+    const eleic = getEleicMunicipio(m);
     const vtot = eleic?.vtot || Math.round(m.pop * 0.72);
-    const lulaPct = currentElection === '2018_2t' ? (eleic?.haddad || 0) : (eleic?.lula || 0);
+    const lulaPct = currentElection.startsWith('2018') ? (eleic?.haddad || 0) : (eleic?.lula || 0);
     const opositorPct = currentElection.includes('2026') ? (eleic?.flavio || 0) : (eleic?.bolsonaro || 0);
     const abstPct = eleic?.abst || (APP_DATA.perfis[pf]?.eleicoes[currentElection]?.taxa_abstencao || 20);
 
@@ -1093,7 +1114,7 @@ function atualizarTopCharts(cidadesFiltradas) {
   if (chartDesempenhoAbstencao) chartDesempenhoAbstencao.destroy();
 
   const nomeOpositor = currentElection.includes('2026') ? 'Flávio' : 'Bolsonaro';
-  const nomeCand1 = currentElection === '2018_2t' ? 'Haddad' : 'Lula';
+  const nomeCand1 = currentElection.startsWith('2018') ? 'Haddad' : 'Lula';
 
   chartDesempenhoAbstencao = new Chart(ctxDesemp, {
     type: 'bar',
@@ -1213,6 +1234,7 @@ function atualizarRaioXIntegrado() {
   let cand18 = 45.1;
   let cand22 = 50.9;
   let cand26 = 45.2;
+  let cand26_2t = 51.8;
 
   if (isBrasil) {
     titleEl.textContent = 'Diagnóstico: Brasil (Consolidado Nacional)';
@@ -1228,6 +1250,7 @@ function atualizarRaioXIntegrado() {
     cand18 = getCandPct('2018_2t') || 45.1;
     cand22 = getCandPct('2022_2t') || 50.9;
     cand26 = getCandPct('2026_1t') || 45.2;
+    cand26_2t = getCandPct('2026_2t') || 51.8;
   } else if (isEstado) {
     const ufId = filtroTerritorial.id;
     const ufObj = APP_DATA.estados[ufId];
@@ -1249,6 +1272,7 @@ function atualizarRaioXIntegrado() {
     cand18 = ufObj?.eleicoes?.['2018_2t']?.haddad_pct || ufObj?.eleicoes?.['2018_2t']?.lula_pct || 0;
     cand22 = ufObj?.eleicoes?.['2022_2t']?.lula_pct || 0;
     cand26 = ufObj?.eleicoes?.['2026_1t']?.lula_pct || 0;
+    cand26_2t = ufObj?.eleicoes?.['2026_2t']?.lula_pct || 0;
   } else if (isPerfil) {
     const perfilNome = filtroTerritorial.perfil || filtroTerritorial.id.replace('Perfil: ', '');
     const corPerfil = PERFIS_IMPACTO[perfilNome]?.cor || '#C026D3';
@@ -1271,13 +1295,16 @@ function atualizarRaioXIntegrado() {
     const eleit18 = cidadesPerfil.reduce((acc, c) => acc + (c.e18?.vtot || c.pop * 0.72), 0) || 1;
     const eleit22 = cidadesPerfil.reduce((acc, c) => acc + (c.e22_2t?.vtot || c.pop * 0.72), 0) || 1;
     const eleit26 = cidadesPerfil.reduce((acc, c) => acc + (c.e26?.vtot || c.pop * 0.72), 0) || 1;
+    const eleit26_2t = cidadesPerfil.reduce((acc, c) => acc + (c.e26_2t?.vtot || c.pop * 0.72), 0) || 1;
     const v18Tot = cidadesPerfil.reduce((acc, c) => acc + ((c.e18?.haddad || 0) * (c.e18?.vtot || c.pop * 0.72)), 0);
     const v22Tot = cidadesPerfil.reduce((acc, c) => acc + ((c.e22_2t?.lula || 0) * (c.e22_2t?.vtot || c.pop * 0.72)), 0);
     const v26Tot = cidadesPerfil.reduce((acc, c) => acc + ((c.e26?.lula || 0) * (c.e26?.vtot || c.pop * 0.72)), 0);
+    const v26_2tTot = cidadesPerfil.reduce((acc, c) => acc + ((c.e26_2t?.lula || 0) * (c.e26_2t?.vtot || c.pop * 0.72)), 0);
 
     cand18 = v18Tot / eleit18;
     cand22 = v22Tot / eleit22;
     cand26 = v26Tot / eleit26;
+    cand26_2t = v26_2tTot / eleit26_2t;
   } else if (m) {
     titleEl.textContent = `Diagnóstico: ${m.nm} (${m.uf})`;
     const corPerfil = PERFIS_IMPACTO[m.pf]?.cor || '#1A56DB';
@@ -1298,10 +1325,11 @@ function atualizarRaioXIntegrado() {
     cand18 = m.e18?.haddad || 0;
     cand22 = m.e22_2t?.lula || 0;
     cand26 = m.e26?.lula || 0;
+    cand26_2t = m.e26_2t?.lula || 0;
   }
 
-  // Delta real entre 2026 (1ºT) e 2022 (2ºT)
-  const delta = cand26 - cand22;
+  // Delta real entre 2026 (2ºT) e 2022 (2ºT)
+  const delta = cand26_2t - cand22;
   if (deltaBadge) {
     if (delta >= 0) {
       deltaBadge.textContent = `▲ +${delta.toFixed(1)} pp vs 2022`;
@@ -1328,6 +1356,11 @@ function atualizarRaioXIntegrado() {
   if (el26) el26.textContent = `${cand26.toFixed(1)}%`;
   const bar26 = document.getElementById('raiox-bar-26');
   if (bar26) bar26.style.width = `${Math.min(100, cand26)}%`;
+
+  const el26_2t = document.getElementById('raiox-cand-26-2t');
+  if (el26_2t) el26_2t.textContent = `${cand26_2t.toFixed(1)}%`;
+  const bar26_2t = document.getElementById('raiox-bar-26-2t');
+  if (bar26_2t) bar26_2t.style.width = `${Math.min(100, cand26_2t)}%`;
 
   // Renderização Dinâmica dos Cards com Range Bar, Mediana e Nome não-truncado
   const container = document.getElementById('raiox-indicators-grid');
@@ -1572,8 +1605,8 @@ function atualizarMapaVisual(isInit = false) {
         const eleicao = ufObj.eleicoes[currentElection] || {};
         const opositorNome = currentElection.includes('2026') ? 'Flávio' : 'Bolsonaro';
         const opositorPct = currentElection.includes('2026') ? eleicao.flavio_pct : eleicao.bolsonaro_pct;
-        const cand1Nome = currentElection === '2018_2t' ? 'Haddad' : 'Lula';
-        const cand1Pct = currentElection === '2018_2t' ? (eleicao.haddad_pct || eleicao.lula_pct || 0) : (eleicao.lula_pct || 0);
+        const cand1Nome = currentElection.startsWith('2018') ? 'Haddad' : 'Lula';
+        const cand1Pct = currentElection.startsWith('2018') ? (eleicao.haddad_pct || eleicao.lula_pct || 0) : (eleicao.lula_pct || 0);
 
         layer.bindTooltip(`
           <div style="font-size: 0.82rem;">
@@ -1651,8 +1684,8 @@ function atualizarMapaVisual(isInit = false) {
       if (!m.lat || !m.lng) return;
 
       const corPerfil = PERFIS_IMPACTO[m.pf]?.cor || '#4B5563';
-      const eleic = currentElection === '2026_1t' ? m.e26 : (currentElection === '2022_1t' ? m.e22_1t : (currentElection === '2018_2t' ? m.e18 : m.e22_2t));
-      const lulaPct = currentElection === '2018_2t' ? (eleic?.haddad || 0) : (eleic?.lula || 0);
+      const eleic = getEleicMunicipio(m);
+      const lulaPct = currentElection.startsWith('2018') ? (eleic?.haddad || 0) : (eleic?.lula || 0);
       const opositorPct = currentElection.includes('2026') ? (eleic?.flavio || 0) : (eleic?.bolsonaro || 0);
 
       const raio = Math.min(10, Math.max(4.5, Math.log10(Math.max(1000, m.pop)) * 1.8));
@@ -1669,7 +1702,7 @@ function atualizarMapaVisual(isInit = false) {
         <div style="font-size: 0.82rem;">
           <strong>${m.nm}</strong> (${formatarNumero(m.pop)} hab)<br>
           <strong style="color: ${corPerfil};">● ${m.pf}</strong><br>
-          <span>${currentElection === '2018_2t' ? 'Haddad' : 'Lula'}: <strong>${lulaPct.toFixed(1)}%</strong> | ${currentElection.includes('2026') ? 'Flávio' : 'Bolsonaro'}: <strong>${opositorPct.toFixed(1)}%</strong></span><br>
+          <span>${currentElection.startsWith('2018') ? 'Haddad' : 'Lula'}: <strong>${lulaPct.toFixed(1)}%</strong> | ${currentElection.includes('2026') ? 'Flávio' : 'Bolsonaro'}: <strong>${opositorPct.toFixed(1)}%</strong></span><br>
           <small style="color: #1A56DB; font-weight: 700; margin-top: 3px; display: inline-block;">Clique para Raio-X ➔</small>
         </div>
       `, { className: 'leaflet-tooltip-custom', sticky: true });
@@ -1728,8 +1761,8 @@ function atualizarMapaVisual(isInit = false) {
 
     cidadesDoPerfil.forEach(m => {
       if (!m.lat || !m.lng) return;
-      const eleic = currentElection === '2026_1t' ? m.e26 : (currentElection === '2022_1t' ? m.e22_1t : (currentElection === '2018_2t' ? m.e18 : m.e22_2t));
-      const lulaPct = currentElection === '2018_2t' ? (eleic?.haddad || 0) : (eleic?.lula || 0);
+      const eleic = getEleicMunicipio(m);
+      const lulaPct = currentElection.startsWith('2018') ? (eleic?.haddad || 0) : (eleic?.lula || 0);
       const opositorPct = currentElection.includes('2026') ? (eleic?.flavio || 0) : (eleic?.bolsonaro || 0);
       const raio = Math.min(9, Math.max(4, Math.log10(Math.max(1000, m.pop)) * 1.6));
 
@@ -1745,7 +1778,7 @@ function atualizarMapaVisual(isInit = false) {
         <div style="font-size: 0.82rem;">
           <strong>${m.nm} (${m.uf})</strong> • ${formatarNumero(m.pop)} hab<br>
           <strong style="color: ${corPerfil};">● ${m.pf}</strong><br>
-          <span>${currentElection === '2018_2t' ? 'Haddad' : 'Lula'}: <strong>${lulaPct.toFixed(1)}%</strong> | ${currentElection.includes('2026') ? 'Flávio' : 'Bolsonaro'}: <strong>${opositorPct.toFixed(1)}%</strong></span><br>
+          <span>${currentElection.startsWith('2018') ? 'Haddad' : 'Lula'}: <strong>${lulaPct.toFixed(1)}%</strong> | ${currentElection.includes('2026') ? 'Flávio' : 'Bolsonaro'}: <strong>${opositorPct.toFixed(1)}%</strong></span><br>
           <small style="color: #1A56DB; font-weight: 700; margin-top: 3px; display: inline-block;">Clique para abrir Raio-X ➔</small>
         </div>
       `, { className: 'leaflet-tooltip-custom', sticky: true });
@@ -1944,12 +1977,12 @@ function configurarTabelaOrdenavel() {
 }
 
 function getValorColuna(m, col) {
-  const eleic = currentElection === '2026_1t' ? m.e26 : (currentElection === '2022_1t' ? m.e22_1t : (currentElection === '2018_2t' ? m.e18 : m.e22_2t));
+  const eleic = getEleicMunicipio(m);
   switch (col) {
     case 'nm': return m.nm.toLowerCase();
     case 'pf': return m.pf.toLowerCase();
     case 'pop': return m.pop || 0;
-    case 'lula': return currentElection === '2018_2t' ? (eleic?.haddad || 0) : (eleic?.lula || 0);
+    case 'lula': return currentElection.startsWith('2018') ? (eleic?.haddad || 0) : (eleic?.lula || 0);
     case 'opositor': return currentElection.includes('2026') ? (eleic?.flavio || 0) : (eleic?.bolsonaro || 0);
     case 'clt': return m.ind?.clt || 0;
     case 'mei': return m.ind?.mei || 0;
@@ -2035,9 +2068,12 @@ function baixarTabelaCSV() {
     'Regiao',
     'Perfil_Socioeconomico',
     'Populacao',
-    'Votos_Validos_2026',
-    'Lula_2026_Pct',
-    'Flavio_2026_Pct',
+    'Votos_Validos_2026_2T',
+    'Lula_2026_2T_Pct',
+    'Flavio_2026_2T_Pct',
+    'Votos_Validos_2026_1T',
+    'Lula_2026_1T_Pct',
+    'Flavio_2026_1T_Pct',
     'Lula_2022_1T_Pct',
     'Bolsonaro_2022_1T_Pct',
     'Lula_2022_2T_Pct',
@@ -2054,6 +2090,7 @@ function baixarTabelaCSV() {
   const linhas = [cabecalhos.join(';')];
 
   cidades.forEach(m => {
+    const e26_2t = m.e26_2t || {};
     const e26 = m.e26 || {};
     const e22_1t = m.e22_1t || {};
     const e22_2t = m.e22_2t || {};
@@ -2066,6 +2103,9 @@ function baixarTabelaCSV() {
       `"${m.reg || ''}"`,
       `"${(m.pf || '').replace(/"/g, '""')}"`,
       m.pop || 0,
+      e26_2t.vtot || 0,
+      (e26_2t.lula || 0).toFixed(1).replace('.', ','),
+      (e26_2t.flavio || 0).toFixed(1).replace('.', ','),
       e26.vtot || 0,
       (e26.lula || 0).toFixed(1).replace('.', ','),
       (e26.flavio || 0).toFixed(1).replace('.', ','),
@@ -2129,8 +2169,8 @@ function atualizarTabelaMunicipios(cidadesFiltradas) {
   }
 
   tbody.innerHTML = fatiadas.map(m => {
-    const eleic = currentElection === '2026_1t' ? m.e26 : (currentElection === '2022_1t' ? m.e22_1t : (currentElection === '2018_2t' ? m.e18 : m.e22_2t));
-    const lulaPct = currentElection === '2018_2t' ? (eleic?.haddad || 0) : (eleic?.lula || 0);
+    const eleic = getEleicMunicipio(m);
+    const lulaPct = currentElection.startsWith('2018') ? (eleic?.haddad || 0) : (eleic?.lula || 0);
     const opositorPct = currentElection.includes('2026') ? (eleic?.flavio || 0) : (eleic?.bolsonaro || 0);
     const corPerfil = PERFIS_IMPACTO[m.pf]?.cor || '#4B5563';
 
@@ -3212,7 +3252,7 @@ function atualizarGraficoDispersao() {
 
   const configX = METRICAS_DISPERSAO[currentScatterMetricX] || METRICAS_DISPERSAO.indice_composto;
   const opositorNome = currentElection.includes('2026') ? 'Flávio' : 'Bolsonaro';
-  const cand1Nome = currentElection === '2018_2t' ? 'Haddad' : 'Lula';
+  const cand1Nome = currentElection.startsWith('2018') ? 'Haddad' : 'Lula';
 
   let listaMunicipios = APP_DATA.municipios;
   if (currentScatterRegion && currentScatterRegion !== 'todas') {
@@ -3239,8 +3279,8 @@ function atualizarGraficoDispersao() {
     const dataPoints = [];
 
     cidadesDoPerfil.forEach(m => {
-      const eleic = currentElection === '2026_1t' ? m.e26 : (currentElection === '2022_1t' ? m.e22_1t : (currentElection === '2018_2t' ? m.e18 : m.e22_2t));
-      const lulaPct = currentElection === '2018_2t' ? (eleic?.haddad || 0) : (eleic?.lula || 0);
+      const eleic = getEleicMunicipio(m);
+      const lulaPct = currentElection.startsWith('2018') ? (eleic?.haddad || 0) : (eleic?.lula || 0);
       const xVal = configX.getValue(m);
 
       if (xVal !== null && xVal !== undefined && !isNaN(xVal) && !isNaN(lulaPct)) {
@@ -3339,8 +3379,8 @@ function atualizarGraficoDispersao() {
               const pt = item.dataset.data[item.dataIndex];
               if (!pt || !pt.cidade) return `${item.dataset.label}: ${item.parsed.y.toFixed(1)}%`;
               const cid = pt.cidade;
-              const eleic = currentElection === '2026_1t' ? cid.e26 : (currentElection === '2022_1t' ? cid.e22_1t : (currentElection === '2018_2t' ? cid.e18 : cid.e22_2t));
-              const cand1Pct = currentElection === '2018_2t' ? (eleic?.haddad || 0) : (eleic?.lula || 0);
+              const eleic = getEleicMunicipio(cid);
+              const cand1Pct = currentElection.startsWith('2018') ? (eleic?.haddad || 0) : (eleic?.lula || 0);
               const cand2Pct = currentElection.includes('2026') ? (eleic?.flavio || 0) : (eleic?.bolsonaro || 0);
               return [
                 `● Perfil: ${cid.pf}`,
@@ -4825,7 +4865,7 @@ async function abrirModalMunicipio(idIbge) {
 
   const perfil = PERFIS_IMPACTO[m.pf] || { cor: '#4B5563' };
   const corPerfil = perfil.cor;
-  const eleic = currentElection === '2026_1t' ? m.e26 : (currentElection === '2022_1t' ? m.e22_1t : m.e22_2t);
+  const eleic = getEleicMunicipio(m);
   const lulaPct = eleic.lula || 0;
   const opositorPct = currentElection.includes('2026') ? (eleic.flavio || 0) : (eleic.bolsonaro || 0);
 
@@ -4929,9 +4969,13 @@ async function abrirModalMunicipio(idIbge) {
       <div style="font-size: 0.72rem; font-weight: 800; color: #64748B; text-transform: uppercase; margin-bottom: 8px;">
         Votação Presidencial Histórica no Município (Oficial TSE)
       </div>
-      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center;">
+      <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; text-align: center;">
         <div style="background: #FFFFFF; padding: 8px; border-radius: 6px; border: 1px solid #CBD5E1;">
-          <span style="font-size: 0.68rem; color: #64748B;">2018 (Haddad)</span>
+          <span style="font-size: 0.68rem; color: #64748B;">2018 (1ºT Haddad)</span>
+          <div style="font-size: 1.1rem; font-weight: 800; color: #991B1B;">${(m.e18_1t?.haddad || 0).toFixed(1)}%</div>
+        </div>
+        <div style="background: #FFFFFF; padding: 8px; border-radius: 6px; border: 1px solid #CBD5E1;">
+          <span style="font-size: 0.68rem; color: #64748B;">2018 (2ºT Haddad)</span>
           <div style="font-size: 1.1rem; font-weight: 800; color: #991B1B;">${(m.e18?.haddad || 0).toFixed(1)}%</div>
         </div>
         <div style="background: #FFFFFF; padding: 8px; border-radius: 6px; border: 1px solid #CBD5E1;">
@@ -4942,9 +4986,13 @@ async function abrirModalMunicipio(idIbge) {
           <span style="font-size: 0.68rem; color: #64748B;">2022 (2ºT Lula)</span>
           <div style="font-size: 1.1rem; font-weight: 800; color: var(--eleitoral-lula);">${(m.e22_2t?.lula || 0).toFixed(1)}%</div>
         </div>
+        <div style="background: #FFFFFF; padding: 8px; border-radius: 6px; border: 1px solid #CBD5E1;">
+          <span style="font-size: 0.68rem; color: #64748B;">2026 (1ºT Lula)</span>
+          <div style="font-size: 1.1rem; font-weight: 800; color: var(--eleitoral-lula);">${(m.e26?.lula || 0).toFixed(1)}%</div>
+        </div>
         <div style="background: #FEF3C7; padding: 8px; border-radius: 6px; border: 1px solid #F59E0B;">
-          <span style="font-size: 0.68rem; color: #92400E; font-weight: 700;">2026 (1ºT Lula)</span>
-          <div style="font-size: 1.1rem; font-weight: 800; color: #DC2626;">${(m.e26?.lula || 0).toFixed(1)}%</div>
+          <span style="font-size: 0.68rem; color: #92400E; font-weight: 700;">2026 (2ºT Lula)</span>
+          <div style="font-size: 1.1rem; font-weight: 800; color: #DC2626;">${(m.e26_2t?.lula || 0).toFixed(1)}%</div>
         </div>
       </div>
     </div>
@@ -5093,14 +5141,14 @@ function fecharEstudioCards() {
 
 function atualizarPreviewCard() {
   const stage = document.getElementById('card-render-stage');
-  const eleicNome = currentElection === '2026_1t' ? 'Eleição 2026' : (currentElection === '2022_1t' ? '2022 (1ºT)' : (currentElection === '2018_2t' ? '2018 (2ºT)' : '2022 (2ºT)'));
-  const nomeCand1 = currentElection === '2018_2t' ? 'Haddad' : 'Lula';
+  const eleicNome = getEleicNome();
+  const nomeCand1 = currentElection.startsWith('2018') ? 'Haddad' : 'Lula';
 
   if (studioConfig.theme === 'municipio') {
     const m = studioConfig.selectedCity || activeRaioXCity || APP_DATA.municipios[0];
     const perfil = PERFIS_IMPACTO[m.pf] || { cor: '#4B5563' };
-    const eleic = currentElection === '2026_1t' ? m.e26 : (currentElection === '2022_1t' ? m.e22_1t : (currentElection === '2018_2t' ? m.e18 : m.e22_2t));
-    const lulaPct = currentElection === '2018_2t' ? (eleic?.haddad || 0) : (eleic?.lula || 0);
+    const eleic = getEleicMunicipio(m);
+    const lulaPct = currentElection.startsWith('2018') ? (eleic?.haddad || 0) : (eleic?.lula || 0);
     const opositorPct = currentElection.includes('2026') ? (eleic?.flavio || 0) : (eleic?.bolsonaro || 0);
 
     stage.innerHTML = `
@@ -5342,12 +5390,12 @@ async function exportarCardPNG() {
 }
 
 function gerarTextoCompartilhamento() {
-  const eleicNome = currentElection === '2026_1t' ? '2026 (1ºT)' : (currentElection === '2022_1t' ? '2022 (1ºT)' : (currentElection === '2018_2t' ? '2018 (2ºT Haddad)' : '2022 (2ºT)'));
+  const eleicNome = getEleicNome();
   const urlPainel = window.location.href;
   const m = activeRaioXCity || APP_DATA.municipios[0];
-  const eleic = currentElection === '2026_1t' ? m.e26 : (currentElection === '2022_1t' ? m.e22_1t : (currentElection === '2018_2t' ? m.e18 : m.e22_2t));
-  const cand1Nome = currentElection === '2018_2t' ? 'Haddad' : 'Lula';
-  const cand1Pct = currentElection === '2018_2t' ? (eleic?.haddad || 0) : (eleic?.lula || 0);
+  const eleic = getEleicMunicipio(m);
+  const cand1Nome = currentElection.startsWith('2018') ? 'Haddad' : 'Lula';
+  const cand1Pct = currentElection.startsWith('2018') ? (eleic?.haddad || 0) : (eleic?.lula || 0);
 
   return `🇧🇷 *Raio-X Municipal: ${m.nm} (${m.uf})*\n` +
     `📌 Perfil: *${m.pf}*\n` +
@@ -5368,10 +5416,10 @@ function compartilharWhatsApp() {
 function compartilharMunicipioDiretoWhatsApp(idIbge) {
   const m = APP_DATA.municipios.find(c => c.id === idIbge);
   if (!m) return;
-  const eleicNome = currentElection === '2026_1t' ? '2026 (1ºT)' : (currentElection === '2022_1t' ? '2022 (1ºT)' : (currentElection === '2018_2t' ? '2018 (2ºT Haddad)' : '2022 (2ºT)'));
-  const eleic = currentElection === '2026_1t' ? m.e26 : (currentElection === '2022_1t' ? m.e22_1t : (currentElection === '2018_2t' ? m.e18 : m.e22_2t));
-  const cand1Nome = currentElection === '2018_2t' ? 'Haddad' : 'Lula';
-  const cand1Pct = currentElection === '2018_2t' ? (eleic?.haddad || 0) : (eleic?.lula || 0);
+  const eleicNome = getEleicNome();
+  const eleic = getEleicMunicipio(m);
+  const cand1Nome = currentElection.startsWith('2018') ? 'Haddad' : 'Lula';
+  const cand1Pct = currentElection.startsWith('2018') ? (eleic?.haddad || 0) : (eleic?.lula || 0);
 
   const texto = `🇧🇷 *Raio-X Municipal: ${m.nm} (${m.uf})*\n` +
     `📌 Perfil: *${m.pf}*\n` +

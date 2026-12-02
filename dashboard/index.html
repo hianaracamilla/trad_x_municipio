@@ -39,11 +39,14 @@
         </div>
       </div>
 
-      <!-- Election Switcher In Header (2026 1T, 2022 2T, 2022 1T, 2018 2T Oficial) -->
+      <!-- Election Switcher In Header (2026 2T, 2026 1T, 2022 2T, 2022 1T, 2018 2T Oficial) -->
       <div class="header-election-switcher">
         <div class="header-toggle-pill-group">
-          <button class="pill-btn active" data-election="2026_1t" id="btn-eleicao-2026-1t">
+          <button class="pill-btn active" data-election="2026_2t" id="btn-eleicao-2026-2t">
             <span class="pill-badge">Oficial</span>
+            2026 • 2ºT
+          </button>
+          <button class="pill-btn" data-election="2026_1t" id="btn-eleicao-2026-1t">
             2026 • 1ºT
           </button>
           <button class="pill-btn" data-election="2022_2t" id="btn-eleicao-2022-2t">
@@ -54,6 +57,9 @@
           </button>
           <button class="pill-btn" data-election="2018_2t" id="btn-eleicao-2018-2t">
             2018 • 2ºT (Haddad)
+          </button>
+          <button class="pill-btn" data-election="2018_1t" id="btn-eleicao-2018-1t">
+            2018 • 1ºT (Haddad)
           </button>
         </div>
       </div>
@@ -194,7 +200,7 @@
             <div class="header-actions-wrap header-actions-right">
               <div class="badges-row">
                 <span class="chart-scope-badge" id="badge-scope-desempenho">Visão Nacional</span>
-                <span class="chart-tag" id="desempenho-abst-tag">2026 • 1º Turno</span>
+                <span class="chart-tag" id="desempenho-abst-tag">2026 • 2º Turno</span>
               </div>
             </div>
           </div>
@@ -400,7 +406,7 @@
                 <span class="comparison-eyebrow" id="raiox-comp-eyebrow">HISTÓRICO ELEITORAL (OFICIAL TSE)</span>
                 <span class="comparison-badge" id="raiox-delta-badge">+0.0 pp</span>
               </div>
-              <div class="comparison-bars-grid" style="grid-template-columns: 1fr 1fr 1.1fr;">
+              <div class="comparison-bars-grid" style="grid-template-columns: 1fr 1fr 1fr 1.1fr;">
                 <div class="comp-col">
                   <span class="comp-label">2018 • 2ºT (Haddad)</span>
                   <div class="comp-val lula-color" id="raiox-cand-18">45.1%</div>
@@ -415,11 +421,18 @@
                     <div class="comp-bar-fill" id="raiox-bar-22" style="width: 50.9%; background: #B84A39;"></div>
                   </div>
                 </div>
-                <div class="comp-col highlight-col-26">
+                <div class="comp-col">
                   <span class="comp-label">2026 • 1ºT (Lula)</span>
                   <div class="comp-val lula-color" id="raiox-cand-26">45.2%</div>
                   <div class="comp-bar-track">
-                    <div class="comp-bar-fill" id="raiox-bar-26" style="width: 45.2%; background: #DC2626;"></div>
+                    <div class="comp-bar-fill" id="raiox-bar-26" style="width: 45.2%; background: #D97706;"></div>
+                  </div>
+                </div>
+                <div class="comp-col highlight-col-26">
+                  <span class="comp-label">2026 • 2ºT (Lula)</span>
+                  <div class="comp-val lula-color" id="raiox-cand-26-2t">51.8%</div>
+                  <div class="comp-bar-track">
+                    <div class="comp-bar-fill" id="raiox-bar-26-2t" style="width: 51.8%; background: #DC2626;"></div>
                   </div>
                 </div>
               </div>
